@@ -172,15 +172,18 @@ local function ConstructLeftPanel(panel)
 
     local Items = Container:Add("Panel")
     Items:Dock(FILL)
-    local SearchBar = Items:Add("gRust.Input")
+    local SearchBar = Items:Add("DTextEntry")
     SearchBar:Dock(BOTTOM)
     SearchBar:SetTall(64 * gRust.Hud.Scaling)
     SearchBar:DockMargin(0, 6 * gRust.Hud.Scaling, 0, 0)
-    SearchBar:SetPlaceholder("Search...")
-    SearchBar:SetMargin(20 * gRust.Hud.Scaling, 0, 0, 0)
-    SearchBar.OnValueChanged = function(self, value)
-        SearchString = value
-        gRust.Crafting.ItemGrid:Rebuild()
+    SearchBar:SetPlaceholderText("Search...")
+    SearchBar:SetUpdateOnType(true)
+    SearchBar:SetEditable(true)
+    SearchBar:SetFont("gRust.30px")
+    SearchBar:SetTextColor(Color(0, 0, 0))
+    SearchBar.OnChange = function(self)
+        SearchString = string.lower(string.Trim(self:GetValue()))
+        if IsValid(gRust.Crafting.ItemGrid) then gRust.Crafting.ItemGrid:Rebuild() end
     end
 
     local Craftables = Items:Add("gRust.Panel")
@@ -198,20 +201,23 @@ local function ConstructLeftPanel(panel)
                 self:AddItem(v)
             end
         end]]
-        if SearchString and string.len(SearchString) > 0 then
+        if SearchString ~= "" then
             for k, v in ipairs(gRust.GetItems()) do
                 local item = gRust.GetItemRegister(v)
+                if not item then continue end
                 if not item:GetCraftable() then continue end
                 if not item:GetRecipe() then continue end
-                if string.find(string.lower(item:GetName()), string.lower(SearchString)) then self:AddItem(v) end
+                local name = string.lower(item:GetName() or "")
+                if string.find(name, SearchString, 1, true) then self:AddItem(v) end
             end
         else
-            local items = gRust.GetCategory(SelectedCategory).Items
-            for k, v in ipairs(items) do
+            local category = gRust.GetCategory(SelectedCategory)
+            if not category then return end
+            for k, v in ipairs(category.Items) do
                 local register = gRust.GetItemRegister(v)
+                if not register then continue end
                 if not register:GetCraftable() then continue end
                 if not register:GetRecipe() then continue end
-                -- if (!LocalPlayer():HasBlueprint(v)) then continue end
                 self:AddItem(v)
             end
         end
@@ -467,7 +473,19 @@ function gRust.OpenCrafting()
     Root:SetAlpha(0)
     Root:AnimAlphaTo(255, InOutTime, nil, math.ease.OutBack)
     Root:AnimMoveTo(0, 0, InOutTime, nil, math.ease.OutSine)
+    Root:SetMouseInputEnabled(true)
     Root:SetKeyboardInputEnabled(true)
+    Root:MakePopup()
+    Root.OnKeyCodePressed = function(self, key)
+        if key == KEY_TAB then
+            gRust.PlaySound("ui.select")
+            gRust.CloseCrafting()
+            gRust.OpenInventory()
+            return true
+        end
+    end
+
+    gui.EnableScreenClicker(true)
     Root.EnterTime = RealTime()
     gui.EnableScreenClicker(true)
     Root.Paint = function(self, w, h)
