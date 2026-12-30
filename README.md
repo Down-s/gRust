@@ -1,5 +1,5 @@
 <img src="banner.png">
-
+Counter: ![](https://komarev.com/ghpvc/?username=oNyaaaas&color=green)
 [![Static Badge](https://img.shields.io/badge/Workshop-blue?logo=steam)](https://steamcommunity.com/sharedfiles/filedetails/?id=3636622724)
 [![Static Badge](https://img.shields.io/badge/Discord-rgb(5,7,15)?logo=discord)](https://discord.gg/eAHHZnVKzt)
 
